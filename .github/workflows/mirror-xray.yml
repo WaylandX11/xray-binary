@@ -1,0 +1,55 @@
+name: Mirror Xray Linux 64 releases
+
+on:
+  schedule:
+    # GitHub может задерживать scheduled-запуски, поэтому проверяем каждые 3 часа.
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+  repository_dispatch:
+    types:
+      - mirror-xray
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/mirror-xray.yml"
+      - "scripts/sync_releases.py"
+      - "tests/**"
+      - "mirror-state.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-xray-releases
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+  mirror:
+    needs: test
+    permissions:
+      contents: write
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Mirror official Xray release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/sync_releases.py
