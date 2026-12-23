@@ -34,10 +34,10 @@ GitHub Actions каждые 3 часа, а также при ручном зап
 Xray-linux-64
 ```
 
-Пример прямой ссылки (замените `<OWNER>` на свой GitHub-логин/организацию):
+Пример прямой ссылки:
 
 ```text
-https://github.com/<OWNER>/xray-binary/releases/download/v26.12.22/Xray-linux-64
+https://github.com/WaylandX11/xray-binary/releases/download/v26.12.22/Xray-linux-64
 ```
 
 ## Гарантии происхождения
